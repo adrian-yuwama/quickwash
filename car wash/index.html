@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>QuickWash – Book. Pay. Shine.</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav class="nav">
+    <div class="logo" id="navName"></div>
+    <div class="nav-links">
+      <a href="#book" class="hide-m">Book</a>
+      <a href="#visit" class="hide-m">Visit us</a>
+      <span class="badge" id="navBadge"></span>
+      <a class="call" id="navCall" href="#">Call</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <canvas id="drops"></canvas>
+    <div class="hero-inner">
+      <div class="eyebrow" id="bPlace"></div>
+      <h1 id="bName"></h1>
+      <div class="motto" id="bMotto"></div>
+      <p class="sub">See how many cars are waiting, book your spot from your phone and pay with mobile money before you arrive. No more wasted time.</p>
+      <a href="#book" class="cta">BOOK MY SPOT</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sQueue">0</b><span>cars waiting</span></div>
+      <div class="stat"><b id="sWait">0</b><span>min until your turn</span></div>
+      <div class="stat"><b id="sBays">0</b><span>bays working now</span></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <div class="sec-title" id="book"><small>RESERVE ONLINE</small><h2>Book. Pay. Shine.</h2></div>
+    <section class="book-grid">
+
+      <div class="card">
+        <div class="block">
+          <div class="step"><i>1</i><h3>Choose your wash</h3></div>
+          <div class="services">
+            <button class="svc selected" data-name="Basic wash" data-price="50" onclick="pickService(this)">
+              <span class="n">Basic wash</span><span class="p">K50</span><span class="t">about 20 min</span>
+            </button>
+            <button class="svc" data-name="Full wash" data-price="120" onclick="pickService(this)">
+              <span class="n">Full wash + vacuum</span><span class="p">K120</span><span class="t">about 40 min</span>
+            </button>
+            <button class="svc" data-name="Premium polish" data-price="200" onclick="pickService(this)">
+              <span class="n">Premium polish</span><span class="p">K200</span><span class="t">about 60 min</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="step"><i>2</i><h3>Pay with mobile money</h3></div>
+          <div class="pays">
+            <button class="pay selected" onclick="choosePay(this)">MTN Mobile Money</button>
+            <button class="pay" onclick="choosePay(this)">Airtel Money</button>
+            <button class="pay" onclick="choosePay(this)">Zamtel Kwacha</button>
+          </div>
+        </div>
+
+        <div class="block" style="margin-bottom:18px">
+          <div class="step"><i>3</i><h3>Your details</h3></div>
+          <div class="fields">
+            <input id="plate" placeholder="Number plate e.g. BAK 1234" autocapitalize="characters">
+            <input id="phone" placeholder="Mobile money number" inputmode="tel">
+          </div>
+        </div>
+
+        <div class="summary"><span id="sumText">Basic wash</span><b id="sumPrice">K50</b></div>
+        <button class="book-btn" onclick="book()">PAY &amp; BOOK MY SPOT</button>
+        <p id="message"></p>
+      </div>
+
+      <div class="card board">
+        <div class="live-head"><h3>Live at the bay</h3><span class="pulse">LIVE</span></div>
+        <h4>Being washed</h4>
+        <div id="washing"></div>
+        <h4>Waiting in queue</h4>
+        <div id="queue"></div>
+      </div>
+
+    </section>
+
+    <div class="sec-title" id="visit"><small>COME SEE US</small><h2>Visit the bay</h2></div>
+    <section class="visit">
+      <div>
+        <p class="label">VISIT US</p>
+        <h2>Find us.<br>Every day.</h2>
+        <div class="item">
+          <b>Address</b><span id="bAddress"></span><br>
+          <a class="map-link" id="bMap" target="_blank" rel="noopener" href="#">Get directions →</a>
+        </div>
+        <div class="item"><b>Phone</b><a id="bPhone" href="#"></a></div>
+        <div class="item"><b>Email</b><a id="bEmail" href="#"></a></div>
+        <div class="item"><b>Payments</b><span id="bPay"></span></div>
+      </div>
+      <div class="hours-card">
+        <h3>Business Hours</h3>
+        <div id="bHours"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <b id="fName"></b>
+    <span id="fLine"></span>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>QuickWash Owner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: Georgia, "Times New Roman", serif; margin: 0; padding: 20px; background-image: url("owner-bg.jpg.jpg"); background-size: cover; background-position: center; background-attachment: fixed; }
+    h1 { text-align: center; color: white; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 1100px; margin: 0 auto 16px; }
+    @media (max-width: 800px) { .stats { grid-template-columns: 1fr 1fr; } }
+    .box, .column { background: white; border-radius: 12px; padding: 16px; }
+    .box .big { font-size: 32px; font-weight: bold; color: #0a7cff; }
+    .column { max-width: 1100px; margin: 0 auto 16px; overflow-x: auto; }
+    h2 { color: #0a7cff; margin-top: 0; border-bottom: 2px solid #0a7cff; padding-bottom: 8px; }
+    table { width: 100%; border-collapse: collapse; }
+    td, th { padding: 10px 6px; text-align: left; border-bottom: 1px solid #ddd; }
+    button { background: #0a7cff; color: white; border: 0; padding: 8px 14px; border-radius: 8px; font-family: inherit; cursor: pointer; }
+    button.gray { background: #888; }
+    .bad { color: #d92d20; font-weight: bold; }
+    .good { color: #12a150; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>🚗 QuickWash Owner Dashboard</h1>
+
+  <div class="stats">
+    <div class="box"><div>Revenue today</div><div class="big" id="rev">K0</div></div>
+    <div class="box"><div>Cars washed</div><div class="big" id="done">0</div></div>
+    <div class="box"><div>In queue</div><div class="big" id="queue">0</div></div>
+    <div class="box"><div>Unpaid alerts</div><div class="big bad" id="alerts">0</div></div>
+  </div>
+
+  <div class="column">
+    <h2>Bookings</h2>
+    <table>
+      <thead><tr><th>Plate</th><th>Service</th><th>Price</th><th>Payment</th><th>Worker</th><th>Status</th><th></th></tr></thead>
+      <tbody id="list"></tbody>
+    </table>
+    <p>
+      <button class="gray" onclick="addWalkIn()">+ Add walk-in car (cash, unrecorded)</button>
+      <button class="gray" onclick="resetDemo(); draw();">Reset demo</button>
+    </p>
+  </div>
+
+  <div class="column">
+    <h2>Worker accountability</h2>
+    <table>
+      <thead><tr><th>Worker</th><th>Cars washed</th><th>Money recorded</th><th>Washes with no payment</th></tr></thead>
+      <tbody id="workers"></tbody>
+    </table>
+    <p>Every car washed must match a payment record. A wash with no payment is flagged instantly.</p>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    var names = ["Joseph", "Mwila", "Chanda"];
+
+    function advance(id) {
+      var all = loadBookings();
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].id == id) { all[i].status = all[i].status == "waiting" ? "washing" : "done"; }
+      }
+      saveBookings(all); draw();
+    }
+
+    function addWalkIn() {
+      var all = loadBookings();
+      all.push({ id: Date.now(), plate: "WALK-" + (all.length + 1), service: "Basic wash", price: 50, method: "Cash", status: "washing", worker: names[all.length % 3], paid: false });
+      saveBookings(all); draw();
+    }
+
+    function draw() {
+      var all = loadBookings();
+      var rev = 0, done = 0, queue = 0, alerts = 0, rows = "";
+      for (var i = all.length - 1; i >= 0; i--) {
+        var b = all[i];
+        if (b.paid) rev += b.price;
+        if (b.status == "done") done++;
+        if (b.status != "done") queue++;
+        var unpaid = !b.paid && b.status != "waiting";
+        if (unpaid) alerts++;
+        var btn = b.status == "waiting" ? '<button onclick="advance(' + b.id + ')">Start</button>' :
+                  b.status == "washing" ? '<button onclick="advance(' + b.id + ')">Finish</button>' : "";
+        rows += "<tr><td><b>" + b.plate + "</b></td><td>" + b.service + "</td><td>K" + b.price + "</td><td>" +
+                (b.paid ? b.method : '<span class="bad">NO PAYMENT</span>') + "</td><td>" + b.worker + "</td><td>" + b.status + "</td><td>" + btn + "</td></tr>";
+      }
+      document.getElementById("list").innerHTML = rows;
+      document.getElementById("rev").innerText = "K" + rev;
+      document.getElementById("done").innerText = done;
+      document.getElementById("queue").innerText = queue;
+      document.getElementById("alerts").innerText = alerts;
+
+      var wr = "";
+      for (var w = 0; w < names.length; w++) {
+        var n = 0, money = 0, bad = 0;
+        for (var j = 0; j < all.length; j++) {
+          if (all[j].worker == names[w] && all[j].status != "waiting") {
+            n++;
+            if (all[j].paid) money += all[j].price; else bad++;
+          }
+        }
+        wr += "<tr><td>" + names[w] + "</td><td>" + n + "</td><td>K" + money + "</td><td>" +
+              (bad ? '<span class="bad">⚠ ' + bad + "</span>" : '<span class="good">✓ 0</span>') + "</td></tr>";
+      }
+      document.getElementById("workers").innerHTML = wr;
+    }
+
+    window.addEventListener("storage", draw);
+    setInterval(draw, 3000);
+    draw();
+  </script>
+</body>
+</html>
